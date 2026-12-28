@@ -27,7 +27,7 @@ var Providers = []Provider{
 	{"google", "gemini-flash-latest"},
 	{"openrouter", "anthropic/claude-sonnet-5"},
 	{"xai", "grok-4.6"},
-	{"mistral", "mistral-medium-latest"},
+	{"mistral", "mistral-large-latest"},
 	{"deepseek", "deepseek-v4-pro"},
 }
 

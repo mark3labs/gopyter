@@ -169,8 +169,25 @@ func TestKittyGraphicsMsg(t *testing.T) {
 	m := imageModel(t)
 	m.View()
 	_, cmd := m.Update(graphicsMsg{})
-	raw, ok := cmd().(tea.RawMsg)
-	if !ok || !strings.Contains(raw.Msg.(string), "a=t,") {
+	// Bloom may also schedule a frame after View, so Update can batch the
+	// raw output with animation commands.
+	var raw string
+	var collect func(tea.Cmd)
+	collect = func(cmd tea.Cmd) {
+		if cmd == nil {
+			return
+		}
+		switch msg := cmd().(type) {
+		case tea.BatchMsg:
+			for _, c := range msg {
+				collect(c)
+			}
+		case tea.RawMsg:
+			raw += msg.Msg.(string)
+		}
+	}
+	collect(cmd)
+	if !strings.Contains(raw, "a=t,") {
 		t.Fatal(raw)
 	}
 }
