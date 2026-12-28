@@ -106,9 +106,7 @@ func (m *Model) initStage(on bool) {
 }
 
 // themeStage notes that the theme changed. bloom is given the theme's
-// colors to blend with, for a terminal that never reports its own, with the
-// next message (see animate): its Update may return the command of an
-// animation frame, which applyTheme has no way to hand back.
+// fallback colors with the next message (see animate).
 func (m *Model) themeStage() { m.fx.retheme = true }
 
 // animate passes msg to bloom and to the animations, and starts the
@@ -117,6 +115,7 @@ func (m *Model) themeStage() { m.fx.retheme = true }
 func (m *Model) animate(msg tea.Msg) tea.Cmd {
 	if _, ok := msg.(tea.BackgroundColorMsg); ok {
 		m.fx.termColors = true
+		m.ui.SetColors(nil, nil)
 	}
 	cmds := []tea.Cmd{m.ui.Update(msg)}
 	if m.fx.retheme {
@@ -124,9 +123,7 @@ func (m *Model) animate(msg tea.Msg) tea.Cmd {
 		// gopyter draws on the terminal's background, so once that is known
 		// it is the one to fade toward, whatever the theme.
 		if !m.fx.termColors {
-			cmds = append(cmds,
-				m.ui.Update(tea.ForegroundColorMsg{Color: colText}),
-				m.ui.Update(tea.BackgroundColorMsg{Color: colInk}))
+			m.ui.SetColors(colText, colInk)
 		}
 	}
 	if m.fx.on {

@@ -3,6 +3,7 @@ package ui
 import (
 	"fmt"
 	"image"
+	"image/color"
 	"strings"
 	"testing"
 	"time"
@@ -44,6 +45,34 @@ func settle(m *Model) {
 	end := time.Now().Add(time.Minute)
 	m.fx.overlay.Advance(end)
 	m.fx.status.Advance(end)
+}
+
+// TestStageColors checks both fallback theme changes and terminal reports:
+// bloom's WithColors now stays fixed until SetColors explicitly releases it.
+func TestStageColors(t *testing.T) {
+	m := stageModel(false)
+	tree := bloom.Overlay(bloom.Text("behind the dialog"),
+		bloom.Layer(bloom.Text("dialog")).Anchor(bloom.End, bloom.Start).
+			Modal().Backdrop(dim{Amount: 0.5}))
+	render := func() string { return m.ui.Render(20, 1, tree) }
+	initial := render()
+	m.applyTheme("dracula")
+	m.animate(nil)
+	if render() == initial {
+		t.Fatal("theme change did not update bloom's fallback colors")
+	}
+	m.animate(tea.ForegroundColorMsg{Color: color.White})
+	m.animate(tea.BackgroundColorMsg{Color: color.Black})
+	terminal := render()
+	m.applyTheme("nord")
+	m.animate(nil)
+	if render() != terminal {
+		t.Fatal("theme change replaced the terminal's reported colors")
+	}
+	m.animate(tea.BackgroundColorMsg{Color: color.White})
+	if render() == terminal {
+		t.Fatal("terminal background report did not reach bloom")
+	}
 }
 
 func TestScreenFillsTerminal(t *testing.T) {

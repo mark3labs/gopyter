@@ -32,6 +32,7 @@ func TestResolve(t *testing.T) {
 		{" OFF ", "", ""},
 		{"anthropic", "anthropic/claude-sonnet-5", ""},
 		{"Anthropic", "anthropic/claude-sonnet-5", ""},
+		{"mistral", "mistral/mistral-large-latest", ""},
 		{"openai/gpt-5.6", "openai/gpt-5.6", ""},
 		{"ollama/qwen3-coder", "ollama/qwen3-coder", ""},
 		{"anthropic/", "", "not a provider/model"},
